@@ -27,7 +27,7 @@ The Flipper remembers the language, the shuffled deck and where you were (`apps_
 
 ## Install
 
-Download `closer.fap` from the [latest release](https://github.com/davyschroeder/fz_closer/releases/latest), copy it with
+Download `closer.fap` from the [latest release](https://github.com/davyschroeder/fz_closer/releases/latest) (or `dist/closer.fap` in this repository), copy it with
 qFlipper to **SD Card → apps → Games** and start it with **Apps → Games → Closer**.
 
 Or build it yourself with [ufbt](https://github.com/flipperdevices/flipperzero-ufbt):
@@ -59,3 +59,5 @@ The letters are the X11 misc-fixed fonts 5x8, 6x10 and 6x13B, which are in the p
 ## Editions
 
 Classic is the first edition. Others (Couples, Friends, Family, ...) can follow with their own question list.
+
+`dist/closer.fap` is built with ufbt against the Unleashed SDK (unlshd-097); for the official firmware build it yourself with `ufbt`.

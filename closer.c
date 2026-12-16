@@ -46,12 +46,12 @@ static const char* const T_END3[2] = {"OK = new game", "OK = nieuw spel"};
 typedef struct {
     const uint8_t* g;
     uint8_t w, h;
-} Font;
-static const Font F_SMALL = {font_small, FONT_SMALL_W, FONT_SMALL_H};
-static const Font F_TEXT = {font_text, FONT_TEXT_W, FONT_TEXT_H};
-static const Font F_TITLE = {font_title, FONT_TITLE_W, FONT_TITLE_H};
+} PixFont;
+static const PixFont F_SMALL = {font_small, FONT_SMALL_W, FONT_SMALL_H};
+static const PixFont F_TEXT = {font_text, FONT_TEXT_W, FONT_TEXT_H};
+static const PixFont F_TITLE = {font_title, FONT_TITLE_W, FONT_TITLE_H};
 
-static void draw_text(Canvas* c, const Font* f, int x, int y, const char* t, int scale) {
+static void draw_text(Canvas* c, const PixFont* f, int x, int y, const char* t, int scale) {
     for(; *t; t++) {
         unsigned ch = (unsigned char)*t;
         if(ch < 32 || ch > 126) ch = '?';
@@ -67,10 +67,10 @@ static void draw_text(Canvas* c, const Font* f, int x, int y, const char* t, int
         x += f->w * scale;
     }
 }
-static int text_w(const Font* f, const char* t, int scale) {
+static int text_w(const PixFont* f, const char* t, int scale) {
     return (int)strlen(t) * f->w * scale;
 }
-static void draw_center(Canvas* c, const Font* f, int y, const char* t, int scale) {
+static void draw_center(Canvas* c, const PixFont* f, int y, const char* t, int scale) {
     draw_text(c, f, (128 - text_w(f, t, scale)) / 2, y, t, scale);
 }
 
