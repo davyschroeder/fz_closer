@@ -1,0 +1,14 @@
+App(
+    appid="closer",
+    name="Closer",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="closer_app",
+    requires=["gui", "storage"],
+    stack_size=2 * 1024,
+    fap_category="Games",
+    fap_icon="closer.png",
+    fap_version="1.0",
+    fap_author="Davy Schroeder",
+    fap_weburl="https://github.com/davyschroeder/fz_closer",
+    fap_description="Closer - Classic: 120 questions to get to know each other better, in English and Dutch.",
+)

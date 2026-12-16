@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closer</title>
+<meta name="description" content="Closer, a card game for the Flipper Zero to get to know each other better: 120 questions from light to heart, in English and Dutch.">
+<style>
+:root{--bg:#0c0b12;--fg:#f3f1f8;--muted:#9a95ab;--accent:#ff8a3d;--accent-2:#ff4f8b;--line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.16);
+  --surface:rgba(255,255,255,.035);--code-bg:#0f0d16;color-scheme:dark;
+  --f-display:system-ui,-apple-system,"Segoe UI",sans-serif;--f-body:system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:1rem/1.6 var(--f-body);padding:1.5rem 16px 3rem;overflow-x:clip}
+.wrap{max-width:68rem;margin:0 auto}
+a{color:inherit}
+code{font-family:var(--f-mono);font-size:.92em;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.25rem;border-radius:999px;font-weight:600;font-size:.95rem;text-decoration:none}
+.btn.primary{background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#fff}
+.fz-head h1{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.03em;line-height:1.05;margin:0;color:var(--accent)}
+footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Flipper Zero games (cavia-catch.html, lighthouse.html, pinball.html): the handheld with the playable screen */
+.fz-game{scroll-margin-top:5rem}
+.fz-head{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;align-items:end;justify-content:space-between;margin-bottom:1rem}
+.fz-head h2{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.03em;line-height:1.05;margin:0;color:var(--accent)}
+.fz-head p{margin:0;color:var(--muted);max-width:46ch}
+.fz-dev{--shell:#2a2c3a;--shell2:#1d1f2b;background:linear-gradient(160deg,var(--shell),var(--shell2));border-radius:40px 40px 64px 40px;padding:clamp(14px,3vw,30px);
+  display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(12px,3vw,36px);align-items:center;box-shadow:0 24px 60px #0007,inset 0 2px 0 #ffffff14}
+.fz-bez{background:#111219;border-radius:16px;padding:clamp(8px,1.6vw,16px);box-shadow:inset 0 2px 8px #000a}
+.lcd{display:block;width:100%;aspect-ratio:2/1;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:4px;background:#ff8a00}
+.fz-lbl{display:flex;justify-content:space-between;margin-top:8px;font:11px var(--f-mono);color:#8a8ca3}
+.fz-pad{display:grid;justify-items:center;gap:14px}
+.fz-dpad{position:relative;width:min(100%,190px);aspect-ratio:1;border-radius:50%;background:#14151e;box-shadow:inset 0 3px 10px #000b,0 1px 0 #ffffff14}
+.fz-dpad button{position:absolute;border:0;background:transparent;color:#d9dae6;width:34%;height:34%;font-size:clamp(14px,2.4vw,20px);touch-action:none;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fz-dpad button.on,.fz-dpad button:active{color:#ff8a00}
+.fz-dpad .b-up{top:2%;left:33%}.fz-dpad .b-dn{bottom:2%;left:33%}.fz-dpad .b-lf{left:2%;top:33%}.fz-dpad .b-rt{right:2%;top:33%}
+.fz-dpad .b-ok{left:31%;top:31%;width:38%;height:38%;border-radius:50%;background:#3a3d52;font:600 clamp(11px,1.8vw,14px) var(--f-mono);box-shadow:0 3px 0 #0009}
+.fz-dpad .b-ok.on{background:#ff8a00;color:#1a1208;box-shadow:0 1px 0 #0009;transform:translateY(2px)}
+.fz-bk{border:0;background:#3a3d52;color:#d9dae6;border-radius:999px;padding:10px 18px;min-height:44px;font:600 13px var(--f-mono);box-shadow:0 3px 0 #0009;touch-action:none;justify-self:end;cursor:pointer}
+.fz-bk.on{background:#ff8a00;color:#1a1208}
+@media(max-width:620px){.fz-dev{grid-template-columns:minmax(0,1fr);border-radius:32px}.fz-pad{grid-template-columns:auto auto;align-items:end;justify-content:center}}
+.fz-bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-top:14px;color:var(--muted);font-size:.95rem}
+.fz-bar kbd{font:500 .8rem var(--f-mono);background:var(--code-bg);border:1px solid var(--line-strong);border-radius:6px;padding:1px 7px;color:var(--fg)}
+.fz-btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 16px;min-height:44px;font:inherit;cursor:pointer}
+.fz-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:2rem;padding-block:2rem 1rem}
+.fz-info h2{font-family:var(--f-display);font-weight:800;font-size:1.5rem;letter-spacing:-.02em;color:var(--accent);margin:0 0 .8rem}
+.fz-rules{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.fz-rules li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}
+.fz-rules canvas{width:44px;height:44px;image-rendering:pixelated;background:#ff8a00;border-radius:8px}
+.fz-steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.fz-info pre{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0 0;font:.85rem/1.5 var(--f-mono);overflow-x:auto}
+.fz-info .fz-btn{margin-top:8px}
+.fz-note{color:var(--muted);font-size:.9rem;margin-top:10px}
+.fz-gh{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+/* the list of games above the handheld */
+.fz-picker{margin:0 0 1.5rem}
+.fz-picker-h{font:600 .8rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .6rem}
+.fz-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.75rem}
+.fz-pick{display:grid;grid-template-rows:auto auto auto;align-content:start;gap:.15rem;min-width:0;overflow-wrap:anywhere;padding:.6rem;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
+.fz-pick img{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:10px;image-rendering:pixelated;margin-bottom:.4rem}
+.fz-pick-name{font-weight:700}
+.fz-pick-sub{color:var(--muted);font-size:.85rem}
+a.fz-pick:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.fz-pick.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.fz-soon{place-content:center;text-align:center;border-style:dashed;color:var(--muted);min-height:6rem}
+.fz-soon .fz-pick-name{font-weight:500}
+.fz-anchor{position:relative;top:-5rem}
+
+/* The handheld looks like a white Flipper Zero: angled left end, dark screen frame, orange round buttons */
+.fz-dev{--shell:#f4f3ef;--shell2:#e4e2dc;background:linear-gradient(180deg,var(--shell),var(--shell2));border-radius:0;
+  --fz-clip:polygon(15.81% 3.99%,16.18% 2.77%,16.49% 1.77%,16.74% 1.00%,16.94% 0.44%,17.08% 0.11%,17.16% 0.00%,calc(100% - 34px) 0px,calc(100% - 21px) 2.6px,calc(100% - 10px) 10px,calc(100% - 2.6px) 21px,calc(100% - 0px) 34px,calc(100% - 0px) calc(100% - 34px),calc(100% - 2.6px) calc(100% - 21px),calc(100% - 10px) calc(100% - 10px),calc(100% - 21px) calc(100% - 2.6px),calc(100% - 34px) calc(100% - 0px),8.76% 100.00%,8.66% 99.92%,8.55% 99.67%,8.42% 99.25%,8.26% 98.66%,8.09% 97.91%,7.91% 96.99%,2.55% 69.90%,2.12% 67.28%,1.84% 64.57%,1.71% 61.78%,1.73% 58.91%,1.91% 55.95%,2.24% 52.91%,2.73% 49.78%,3.37% 46.57%,4.16% 43.28%,5.10% 39.90%);clip-path:var(--fz-clip);
+  padding:clamp(16px,3vw,32px) clamp(18px,3vw,36px) clamp(16px,3vw,32px) clamp(56px,17%,190px);box-shadow:none}
+.fz-shell{filter:drop-shadow(0 22px 40px #000a) drop-shadow(0 2px 0 #fff3)}
+.fz-bez{background:#3a3b3f;border-radius:14px;box-shadow:inset 0 2px 6px #000c,0 1px 0 #fff}
+.fz-lbl{color:#7c7a74}
+.fz-dpad{background:radial-gradient(circle at 40% 35%,#ff9a3c,#f07a1c 70%);box-shadow:0 4px 0 #c45f10,0 8px 18px #0003,inset 0 2px 0 #ffffff55}
+.fz-dpad button{color:#c65a0c}
+.fz-dpad button.on,.fz-dpad button:active{color:#fff}
+.fz-dpad .b-ok{background:radial-gradient(circle at 40% 35%,#ffa552,#f58424);color:#8a3d06;box-shadow:0 3px 0 #c45f10}
+.fz-dpad .b-ok.on{background:#d96812;color:#fff;box-shadow:0 1px 0 #a84e0c}
+.fz-bk{background:radial-gradient(circle at 40% 35%,#ff9a3c,#f07a1c);color:#fff;box-shadow:0 3px 0 #c45f10}
+.fz-bk.on{background:#d96812;color:#fff}
+@media(max-width:620px){
+  .fz-dev{clip-path:polygon(0 6%,8% 0,92% 0,100% 6%,100% 100%,0 100%);padding:28px 16px 18px;border-radius:0 0 28px 28px}
+  .fz-dpad{width:min(52vw,190px)}
+}
+.fz-pick img[src^="flipper-front"]{background:var(--code-bg);object-fit:contain}
+
+/* Pinball: the same handheld turned a quarter turn, screen on top, as you hold the real Flipper for this game.
+   .fz-turn keeps room for the upright shape (pinball.js makes it as wide as the handheld is high), the handheld
+   inside is laid out lying down and then turned. Its sizes follow its own length, not the width of the page. */
+.fz-turnwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.5rem 3rem;align-items:start}
+.fz-turncol{display:grid;justify-items:center;max-width:100%}
+.fz-turncol .fz-bar{max-width:24rem;justify-content:center;text-align:center}
+.fz-turnwrap .fz-info{grid-template-columns:minmax(0,1fr);padding-block:0}
+.fz-turn{--len:clamp(560px,108vh,980px);position:relative;width:calc(var(--len)*.4);height:var(--len);filter:drop-shadow(0 22px 40px #000a)}
+.fz-turn .fz-shell{position:absolute;left:50%;top:50%;width:var(--len);transform:translate(-50%,-50%) rotate(90deg);filter:none}
+.fz-turn .fz-dev{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:3%;clip-path:var(--fz-clip);padding:3.2% 3.6% 3.2% 17%;border-radius:0}
+.fz-turn .fz-bez{padding:4%}
+.fz-turn .fz-pad{grid-template-columns:none;align-items:normal;justify-content:normal}
+.fz-turn .fz-dpad{width:min(100%,190px)}
+.fz-rules.fz-plain{list-style:disc;padding-left:1.2em}
+.fz-rules.fz-plain li{display:list-item}
+/* touch screens and narrow windows: the whole handheld fits on the screen, the keys included */
+@media(hover:none),(max-width:760px){.fz-turn{--len:clamp(460px,calc(100vh - 6.5rem),860px)}}
+@media(max-width:760px){.fz-turnwrap{grid-template-columns:minmax(0,1fr)}.fz-turnwrap .fz-info{padding-block:1rem 0}}
+
+/* download steps and the fold-out with the ufbt commands */
+.fz-dl{margin:.4rem 0 .8rem}
+.fz-dl .btn code{font:inherit;font-family:var(--f-mono);font-size:.85em;background:none;padding:0;color:inherit}
+.fz-build{margin:1rem 0 .6rem;border:1px solid var(--line);border-radius:12px;padding:.5rem .8rem}
+.fz-build summary{cursor:pointer;font-weight:600}
+.fz-build[open] summary{margin-bottom:.6rem}
+
+/* the line that shows up under the handheld once a game controller is seen (fz-gamepad.js) */
+.fz-pad-hint{flex-basis:100%;font-size:.88rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="fz-head"><h1>Closer</h1><p>A card game to get to know each other better, for the Flipper Zero. Classic edition: 120 questions, in English and Dutch. Play it here, or put it on your own Flipper.</p></header>
+  <section class="page-body fz-game" id="play" data-game="closer">
+    <div class="fz-shell">
+    <div class="fz-dev">
+      <div>
+        <div class="fz-bez"><canvas class="lcd" width="128" height="64" aria-label="Game screen, 128 by 64 pixels"></canvas></div>
+        <div class="fz-lbl"><span>128×64 · 1-bit</span><span>Invict Game Studio</span></div>
+      </div>
+      <div class="fz-pad">
+        <div class="fz-dpad">
+          <button type="button" class="b-up" data-k="up" aria-label="Up">▲</button>
+          <button type="button" class="b-lf" data-k="left" aria-label="Left">◀</button>
+          <button type="button" class="b-ok" data-k="ok" aria-label="OK">OK</button>
+          <button type="button" class="b-rt" data-k="right" aria-label="Right">▶</button>
+          <button type="button" class="b-dn" data-k="down" aria-label="Down">▼</button>
+        </div>
+        <button type="button" class="fz-bk" data-k="back" aria-label="Back">↩ Back</button>
+      </div>
+    </div>
+    </div>
+    <div class="fz-bar">
+      <span><kbd>OK</kbd> / <kbd>→</kbd> next card · <kbd>←</kbd> previous card · <kbd>Esc</kbd> menu</span>
+    </div>
+
+    <div class="fz-info">
+      <div>
+        <h2>How to play</h2>
+        <ol class="fz-steps">
+          <li>Sit together with one or more people and pass the Flipper around, or read the cards aloud. Take turns answering the question on the screen.</li>
+          <li>The 120 cards come in three levels: <b>Light</b> (40) to break the ice, <b>Deeper</b> (50) about memories, dreams and choices, and <b>Heart</b> (30) for the honest answers. The hearts at the top show the level.</li>
+          <li>The cards are shuffled per level and dealt from light to heart, so the conversation gets deeper by itself. No card comes twice.</li>
+          <li>Pass when you don't want to answer. What is said at the table stays at the table.</li>
+          <li>Choose English or Dutch in the menu. The Flipper remembers where you were, so you can continue later.</li>
+        </ol>
+      </div>
+      <div>
+        <h2>On your real Flipper</h2>
+        <ol class="fz-steps">
+          <li>Download the ready-made game:</li>
+        </ol>
+        <p class="fz-dl"><a class="btn primary" href="https://github.com/davyschroeder/fz_closer/releases/latest/download/closer.fap" download><span>Download</span> <code>closer.fap</code></a></p>
+        <ol class="fz-steps" start="2">
+          <li>Open <a href="https://flipper.net/downloads" target="_blank" rel="noopener">qFlipper ↗</a> and connect your Flipper with USB.</li>
+          <li>Open the file manager and drag the file to <b>SD Card → apps → Games</b>.</li>
+          <li>Start it on your Flipper with <b>Apps → Games</b>.</li>
+        </ol>
+        <p class="fz-note">Built for the newest official firmware. Does your Flipper say the API doesn’t match? Update it in qFlipper first.</p>
+        <details class="fz-build">
+        <summary>Or build it yourself with ufbt</summary>
+        <ol class="fz-steps">
+          <li>Download the repository from GitHub and open the folder <code>fz_closer</code>.</li>
+          <li>Install ufbt and connect your Flipper with USB.</li>
+          <li>Build and start the game in that folder:</li>
+        </ol>
+<pre class="cmd">pip install --upgrade ufbt
+git clone https://github.com/davyschroeder/fz_closer
+cd fz_closer
+ufbt launch</pre>
+        <button type="button" class="fz-btn cp">Copy commands</button>
+        </details>
+        <p class="fz-note">After that the game is also listed under Apps → Games. Back takes you to the menu, and holding Back always closes it.</p>
+        <div class="fz-gh"><a class="btn primary" href="https://github.com/davyschroeder/fz_closer" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Invict Game Studio · <a href="https://davyschroeder.nl/flipper.html">davyschroeder.nl</a> · <a href="https://github.com/davyschroeder/fz_closer">GitHub</a></footer>
+</div>
+<script>
+/* Closer - Classic: a card game to get to know each other better, for the Flipper Zero (128x64), playable in the browser.
+   The Flipper version (C) lives in github.com/davyschroeder/fz_closer. Same cards, same letters, same keys.
+   The DATA block (questions and pixel fonts) is made by tools/make_data.py there. */
+{
+/*DATA-BEGIN*/const DATA={"fonts":{"small":{"w":5,"h":8,"g":["0000000000000000","0020202020002000","0050505000000000","5050f850f8505000","2070a07028702000","0040502050100000","40a0a040a0a05000","0020202000000000","0020404040402000","0040202020204000","00009060f0609000","00002020f8202000","0000000000302040","00000000f0000000","0000000000207020","0010102040808000","0020505050502000","0020602020207000","006090106080f000","00f0206010906000","002060a0f0202000","00f080e010906000","006080e090906000","00f0102020404000","0060906090906000","0060909070106000","0000606000606000","0000303000302040","0010204040201000","000000f000f00000","0040201010204000","0020501020002000","304898a8a8904030","00609090f0909000","00e090e09090e000","0060908080906000","00e090909090e000","00f080e08080f000","00f080e080808000","00609080b0906000","009090f090909000","0070202020207000","0070202020a04000","0090a0c0a0a09000","008080808080f000","0090f0f090909000","0090d0f0b0b09000","0060909090906000","00e09090e0808000","00609090d0b06010","00e09090e0909000","0060904020906000","0070202020202000","0090909090906000","0090909090606000","00909090f0f09000","0090906060909000","0088885020202000","00f010204080f000","0070404040407000","0080804020101000","0070101010107000","0020500000000000","00000000000000f0","0040200000000000","0000007090907000","008080e09090e000","0000003040403000","0010107090907000","00000060b0c06000","00205040e0404000","0000006090701060","008080e090909000","0020006020207000","0010001010105020","00808090e0909000","0060202020207000","000000d0a8a8a800","000000e090909000","0000006090906000","000000e090e08080","0000007090701010","000000a0d0808000","0000003060106000","004040e040502000","0000009090907000","0000005050502000","00000088a8a85000","0000009060609000","0000009090709060","000000f02040f000","304020c020403000","0020202020202000","c02040304020c000","0050a00000000000"]},"text":{"w":6,"h":10,"g":["00000000000000000000","00202020202000200000","00505050000000000000","005050f850f850500000","002070a0702870200000","0048a8502050a8900000","0040a0a040a890680000","00202020000000000000","00102040404020100000","00402010101020400000","00008850f85088000000","00002020f82020000000","00000000000030204000","00000000f80000000000","00000000000020702000","00080810204080800000","00205088888850200000","002060a0202020f80000","00708808304080f80000","00f80810300888700000","0010305090f810100000","00f880b0c80888700000","00304080b0c888700000","00f80810102040400000","00708888708888700000","00708898680810600000","00002070200020702000","00002070200030204000","00081020402010080000","000000f800f800000000","00402010081020400000","00708810202000200000","00708898a8b080700000","0020508888f888880000","00f04848704848f00000","00708880808088700000","00f04848484848f00000","00f88080f08080f80000","00f88080f08080800000","00708880809888700000","00888888f88888880000","00702020202020700000","00381010101090600000","008890a0c0a090880000","00808080808080f80000","008888d8a88888880000","008888c8a89888880000","00708888888888700000","00f08888f08080800000","007088888888a8700800","00f08888f0a090880000","00708880700888700000","00f82020202020200000","00888888888888700000","00888888505050200000","00888888a8a8d8880000","00888850205088880000","00888850202020200000","00f80810204080f80000","00704040404040700000","00808040201008080000","00701010101010700000","00205088000000000000","0000000000000000f800","20100000000000000000","00000070087888780000","008080b0c888c8b00000","00000070888088700000","00080868988898680000","0000007088f880700000","00304840f04040400000","00000078888878088870","008080b0c88888880000","00200060202020700000","00080018080808484830","0080808890e090880000","00602020202020700000","000000d0a8a8a8880000","000000b0c88888880000","00000070888888700000","000000b0c888c8b08080","00000068988898680808","000000b0c88080800000","00000070807008f00000","004040f0404048300000","00000088888898680000","00000088885050200000","0000008888a8a8500000","00000088502050880000","00000088889868088870","000000f8102040f80000","00182010601020180000","00202020202020200000","00601020182010600000","0048a890000000000000"]},"title":{"w":6,"h":13,"g":["00000000000000000000000000","00003030303030303000300000","0000d8d8d80000000000000000","0000007878fc78fc7878000000","0000003078f0783c7830000000","00006cfc7818306078fcd80000","0000000060f0f060fcd87c0000","00003030300000000000000000","00183030606060606030301800","00603030181818181830306000","00000000cc78fc78cc00000000","000000003030fc303000000000","00000000000000000038306000","000000000000fc000000000000","00000000000000000030783000","00000c0c1818306060c0c00000","00003078cccccccccc78300000","00003070f03030303030fc0000","000078cccc0c183060c0fc0000","0000fc0c1830780c0ccc780000","00001818387858d8fc18180000","0000fcc0c0f8ec0c0ccc780000","00003860c0c0f8eccccc780000","0000fc0c181830306060600000","000078cccccc78cccccc780000","000078ccccdc7c0c0c18700000","00000030783000003078300000","00000000307830000038306000","00000c183060c06030180c0000","0000000000fc0000fc00000000","0000c06030180c183060c00000","000078cccc0c18303000300000","000078ccccdcfcfcf8c07c0000","00003078ccccccfccccccc0000","0000f86c6c6c786c6c6cf80000","000078ccc0c0c0c0c0cc780000","0000f86c6c6c6c6c6c6cf80000","0000fcc0c0c0f8c0c0c0fc0000","0000fcc0c0c0f8c0c0c0c00000","000078ccc0c0c0dccccc780000","0000ccccccccfccccccccc0000","00007830303030303030780000","00003c0c0c0c0c0c0ccc780000","0000ccccd8f0e0f0d8cccc0000","0000c0c0c0c0c0c0c0c0fc0000","0000ccccfcfcfccccccccc0000","0000ccececfcfcdcdccccc0000","000078cccccccccccccc780000","0000f8ccccccf8c0c0c0c00000","000078ccccccccccccfc780c00","0000f8ccccccf8f0d8cccc0000","000078ccc0c0780c0ccc780000","0000fc30303030303030300000","0000cccccccccccccccc780000","0000cccccccc78787830300000","0000ccccccccfcfcfcfccc0000","0000cccc7878307878cccc0000","0000cccc787830303030300000","0000fc0c1818306060c0fc0000","00786060606060606060607800","0000c0c060603018180c0c0000","00781818181818181818187800","00003078cc0000000000000000","0000000000000000000000fc00","00603000000000000000000000","0000000000780c7cccdc6c0000","0000c0c0c0d8ecccccecd80000","000000000078ccc0c0cc780000","00000c0c0c6cdcccccdc6c0000","000000000078ccfcc0c0780000","0000386c6060f8606060600000","00000000007cd8d870c078cc78","0000c0c0c0d8eccccccccc0000","00003030007030303030780000","00001818003818181818d8d870","0000c0c0c0d8f0e0f0d8cc0000","00007030303030303030780000","0000000000f8fcfcfcfccc0000","0000000000d8eccccccccc0000","000000000078cccccccc780000","0000000000d8ecccecd8c0c0c0","00000000006cdcccdc6c0c0c0c","0000000000d8ecc0c0c0c00000","000000000078cc7018cc780000","0000006060f86060606c380000","0000000000ccccccccdc6c0000","0000000000cccccc7878300000","0000000000ccccfcfcfc480000","0000000000cc78303078cc0000","0000000000ccccccdc6c0ccc78","0000000000fc183060c0fc0000","003860606030e0306060603800","00003030303030303030300000","00e0303030603860303030e000","000068f8900000000000000000"]}},"level":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],"en":["What song do you always turn up when it comes on?","What did you want to be when you grew up, as a small child?","What is the best thing you have eaten this year?","Which place have you visited that you would go back to tomorrow?","Are you a morning person or an evening person, and why?","What small thing can instantly make your day better?","Which film or series have you watched more than three times?","What is your favourite way to spend a free Sunday?","Which talent would you love to have overnight?","What was your favourite toy or game as a child?","What is something you are weirdly good at?","Which smell takes you straight back to your childhood?","What would your perfect breakfast look like?","Which app on your phone do you use far too much?","If you could live in any city for one year, which would it be?","What is the last thing that made you laugh out loud?","Which season suits you best, and what do you do in it?","What is a hobby you would like to try one day?","Who was your favourite teacher, and why?","What is the best present you have ever received?","Which animal would you be, and what would you do all day?","What is your go-to order at a cafe or snack bar?","Which book, game or show did you love so much you told everyone?","What is a word or phrase you say all the time?","If you had a free afternoon right now, what would you do?","What is the strangest food you have ever tried?","Which famous person would you like to have dinner with?","What was the first concert or festival you went to?","Do you collect anything, or did you ever?","What is the most beautiful view you have ever seen?","Which everyday chore do you secretly enjoy?","What would you name a boat if you had one?","What was your best holiday as a child?","Which invention could you not live without?","What do you always take with you when you leave the house?","If you could master one instrument instantly, which one?","What is your favourite thing about where you live?","Which game do you always want to win?","What is a small luxury you treat yourself to?","What did you do last weekend that you enjoyed?","What are you most proud of that few people know about?","Which moment in your life changed the way you look at things?","What does a good friend do that others don't?","When do you feel most like yourself?","What is something you changed your mind about in recent years?","Which person has taught you the most, and what was it?","What is a risk you took that turned out well?","What would you do if you knew you could not fail?","What do you need on a day when everything goes wrong?","Which habit would you like to drop, and which one to start?","What is a compliment you still remember?","How do you recharge when you are tired of people?","What is a dream you have not told many people about?","Which choice are you glad you made, even though it was hard?","What does home mean to you?","What is something you would like to learn from your parents?","Which tradition do you want to keep or start?","What is a mistake you learned a lot from?","What makes you lose track of time?","What does success look like for you, honestly?","Which value is most important to you in other people?","What is something about you that people often get wrong?","When did you last step outside your comfort zone?","What would you tell yourself at sixteen?","Which part of your daily life would you never trade?","How do you usually show someone that you care?","What is a goal you are working on right now?","Which memory with your family do you treasure most?","What is something you find hard to say no to?","What would your ideal life look like in ten years?","When do you feel truly at peace?","Which friendship has meant the most to you, and why?","What is a belief you grew up with that you no longer have?","What do you do when you need to make a big decision?","What is the kindest thing a stranger ever did for you?","Which period of your life would you like to relive for a day?","Which song, book or film says something about who you are?","What does a perfect day with someone you love look like?","What is something you are still trying to figure out?","Which of your qualities do you hope people notice?","What is the best advice you ever ignored?","What would you do with one extra hour every day?","What would you like more of in your life, and what less?","How do you handle it when someone disagrees with you?","Which place feels like a safe haven to you?","What is a fear you have overcome?","What do you think you will be remembered for?","Which small act of kindness do you still think about?","What are you curious about lately?","What makes a day feel worthwhile to you?","What is something you have never told anyone in this room?","When did you last cry, and what was it about?","What are you afraid people would think if they really knew you?","Who do you miss, and what would you say to them now?","What do you need more of from the people around you?","What part of yourself are you still learning to accept?","When did you feel truly seen by someone?","What is a regret you have made peace with?","What does love feel like to you?","What is the hardest thing you have ever been through?","What would you like to be forgiven for?","Whom do you still need to forgive, maybe yourself?","What is a part of your past you rarely talk about?","When do you feel lonely, even among people?","What does the person across from you do that means a lot to you?","What is a promise you made to yourself?","What would you change if you could start your life over?","Which question are you afraid someone will ask you?","What makes you feel safe with someone?","What is something you are grateful for that you rarely say out loud?","When were you the bravest you have ever been?","What do you find hardest about being you?","Which relationship in your life would you like to repair?","What do you hope the people you love know about you?","What is your biggest worry about the future?","When did you last feel really proud of the person across from you?","What is something you find hard to ask for?","What do you think you deserve but find hard to believe?","If this were our last conversation, what would you want to say?","What is one thing you would like us to do together soon?"],"nl":["Welk liedje zet je altijd harder als het voorbijkomt?","Wat wilde je worden toen je klein was?","Wat is het lekkerste dat je dit jaar hebt gegeten?","Naar welke plek waar je bent geweest zou je morgen terug willen?","Ben je een ochtendmens of een avondmens, en waarom?","Welk klein ding maakt je dag meteen beter?","Welke film of serie heb je vaker dan drie keer gezien?","Hoe breng je het liefst een vrije zondag door?","Welk talent zou je van de ene op de andere dag willen hebben?","Wat was je favoriete speelgoed of spel als kind?","Waar ben je verrassend goed in?","Welke geur brengt je meteen terug naar je jeugd?","Hoe ziet jouw perfecte ontbijt eruit?","Welke app op je telefoon gebruik je veel te vaak?","In welke stad zou je een jaar willen wonen, als het overal kon?","Waar moest je voor het laatst hardop om lachen?","Welk seizoen past het best bij jou, en wat doe je dan?","Welke hobby zou je ooit nog willen proberen?","Wie was je favoriete leraar of juf, en waarom?","Wat is het mooiste cadeau dat je ooit hebt gekregen?","Welk dier zou je zijn, en wat zou je de hele dag doen?","Wat bestel je altijd in een cafe of bij de snackbar?","Van welk boek, spel of programma was je zo fan dat je het iedereen vertelde?","Welk woord of welke uitdrukking zeg je heel vaak?","Wat zou je doen als je nu een vrije middag had?","Wat is het vreemdste eten dat je ooit hebt geprobeerd?","Met welke beroemdheid zou je graag een keer uit eten gaan?","Wat was het eerste concert of festival waar je naartoe ging?","Verzamel je iets, of heb je ooit iets verzameld?","Wat is het mooiste uitzicht dat je ooit hebt gezien?","Van welk klusje in huis geniet je stiekem?","Hoe zou je je boot noemen als je er een had?","Wat was je mooiste vakantie als kind?","Zonder welke uitvinding zou je niet kunnen leven?","Wat neem je altijd mee als je de deur uitgaat?","Welk instrument zou je meteen perfect willen bespelen?","Wat vind je het fijnst aan de plek waar je woont?","Welk spel wil je altijd winnen?","Met welke kleine luxe verwen je jezelf?","Wat deed je afgelopen weekend dat je leuk vond?","Waar ben je trots op waar weinig mensen van weten?","Welk moment in je leven veranderde hoe je naar dingen kijkt?","Wat doet een goede vriend wat anderen niet doen?","Wanneer voel je je het meest jezelf?","Over welk onderwerp ben je de laatste jaren van mening veranderd?","Wie heeft je het meest geleerd, en wat was dat?","Welk risico nam je dat goed uitpakte?","Wat zou je doen als je wist dat het niet kon mislukken?","Wat heb je nodig op een dag dat alles misgaat?","Welke gewoonte wil je kwijt, en met welke wil je beginnen?","Welk compliment ben je nooit vergeten?","Hoe laad je op als je even genoeg hebt van mensen?","Welke droom heb je aan weinig mensen verteld?","Van welke moeilijke keuze ben je blij dat je hem maakte?","Wat betekent thuis voor jou?","Wat zou je nog van je ouders willen leren?","Welke traditie wil je bewaren of juist beginnen?","Van welke fout heb je veel geleerd?","Waarbij vergeet je de tijd?","Hoe ziet succes er eerlijk gezegd voor jou uit?","Welke eigenschap vind je het belangrijkst in andere mensen?","Wat denken mensen vaak verkeerd over jou?","Wanneer ging je voor het laatst buiten je comfortzone?","Wat zou je tegen jezelf van zestien zeggen?","Welk deel van je dagelijks leven zou je nooit willen ruilen?","Hoe laat je meestal merken dat iemand je iets kan schelen?","Aan welk doel werk je op dit moment?","Welke herinnering met je familie koester je het meest?","Waar vind je het moeilijk om nee tegen te zeggen?","Hoe ziet je ideale leven er over tien jaar uit?","Wanneer voel je je echt rustig vanbinnen?","Welke vriendschap heeft het meest voor je betekend, en waarom?","Welke overtuiging uit je jeugd heb je losgelaten?","Wat doe je als je een grote beslissing moet nemen?","Wat is het liefste dat een onbekende ooit voor je deed?","Welke periode uit je leven zou je een dag opnieuw willen beleven?","Welk liedje, boek of film zegt iets over wie jij bent?","Hoe ziet een perfecte dag met iemand van wie je houdt eruit?","Waar ben je nog steeds over aan het nadenken?","Welke eigenschap van jou hoop je dat mensen opmerken?","Wat is het beste advies dat je ooit hebt genegeerd?","Wat zou je doen met elke dag een uur extra?","Waar wil je meer van in je leven, en waar minder van?","Hoe ga je ermee om als iemand het niet met je eens is?","Welke plek voelt voor jou als een veilige haven?","Welke angst heb je overwonnen?","Waarvoor denk je dat mensen je zullen herinneren?","Aan welk klein gebaar van vriendelijkheid denk je nog vaak?","Waar ben je de laatste tijd nieuwsgierig naar?","Wanneer voelt een dag voor jou de moeite waard?","Wat heb je nog nooit aan iemand hier verteld?","Wanneer heb je voor het laatst gehuild, en waarom?","Waar ben je bang voor dat mensen denken als ze je echt zouden kennen?","Wie mis je, en wat zou je nu tegen die persoon zeggen?","Wat heb je meer nodig van de mensen om je heen?","Welk deel van jezelf leer je nog steeds te accepteren?","Wanneer voelde je je echt gezien door iemand?","Met welke spijt heb je vrede gesloten?","Hoe voelt liefde voor jou?","Wat is het moeilijkste dat je ooit hebt meegemaakt?","Waarvoor zou je vergeven willen worden?","Wie moet je nog vergeven, misschien jezelf?","Over welk deel van je verleden praat je zelden?","Wanneer voel je je eenzaam, zelfs tussen mensen?","Wat doet de persoon tegenover je dat veel voor je betekent?","Welke belofte heb je aan jezelf gedaan?","Wat zou je veranderen als je je leven opnieuw kon beginnen?","Welke vraag hoop je dat niemand je ooit stelt?","Waardoor voel je je veilig bij iemand?","Waar ben je dankbaar voor dat je zelden hardop zegt?","Wanneer was je het dapperst dat je ooit bent geweest?","Wat vind je het moeilijkst aan jezelf zijn?","Welke relatie in je leven zou je willen herstellen?","Wat hoop je dat de mensen van wie je houdt over je weten?","Waar maak je je het meest zorgen over als je aan de toekomst denkt?","Wanneer was je voor het laatst echt trots op de persoon tegenover je?","Waar vind je het moeilijk om om te vragen?","Wat denk je te verdienen, maar vind je moeilijk om te geloven?","Als dit ons laatste gesprek was, wat zou je dan nog willen zeggen?","Wat zou je graag binnenkort samen met mij willen doen?"]};/*DATA-END*/
+const root=document.querySelector('[data-game="closer"]');
+if(root){
+const NLL=(document.documentElement.lang||'').indexOf('nl')===0;
+const W=128,H=64,N=DATA.level.length,cv=root.querySelector('canvas.lcd'),cx=cv.getContext('2d');
+const img=cx.createImageData(W,H),buf=new Uint8Array(W*H);
+const ON=[28,18,8],OFF=[255,138,0];
+const px=(x,y,c=1)=>{x|=0;y|=0;if(x<0||y<0||x>=W||y>=H)return;buf[y*W+x]=c};
+const box=(x,y,w,h,c=1)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,c)};
+const rbox=(x,y,w,h,c=1)=>{box(x+1,y,w-2,h,c);box(x,y+1,1,h-2,c);box(x+w-1,y+1,1,h-2,c)};
+const FONT={};for(const k in DATA.fonts){const f=DATA.fonts[k];FONT[k]={w:f.w,h:f.h,g:f.g.map(s=>{const a=[];for(let i=0;i<s.length;i+=2)a.push(parseInt(s.substr(i,2),16));return a})}}
+const text=(f,x,y,t,s=1,c=1)=>{f=FONT[f];for(const ch of String(t)){let k=ch.charCodeAt(0);if(k<32||k>126)k=63;const g=f.g[k-32];for(let r=0;r<f.h;r++)for(let i=0;i<f.w;i++)if(g[r]&(0x80>>i))box(x+i*s,y+r*s,s,s,c);x+=f.w*s}};
+const tw=(f,t,s=1)=>String(t).length*FONT[f].w*s;
+const center=(f,y,t,s=1,c=1)=>text(f,(W-tw(f,t,s))>>1,y,t,s,c);
+const LINE=Math.floor(128/FONT.text.w);
+function wrap(t){const out=[];let cur='';for(const w of t.split(' ').filter(Boolean)){if(!cur)cur=w;else if(cur.length+1+w.length<=LINE)cur+=' '+w;else{out.push(cur);cur=w}}out.push(cur);return out.slice(0,4)}
+const HF=[0x6C,0xFE,0xFE,0x7C,0x38],HO=[0x6C,0x92,0x82,0x44,0x38];
+function heart(x,y,full){const a=full?HF:HO;for(let r=0;r<5;r++)for(let i=0;i<7;i++)if(a[r]&(0x80>>i))px(x+i,y+r);if(full)px(x+3,y+5)}
+
+const T={
+ level:[['LIGHT','DEEPER','HEART'],['LICHT','DIEPER','HART']],
+ play:['Play','Spelen'],cont:['Continue','Verder'],nw:['New game','Nieuw spel'],lang:['Language: English','Taal: Nederlands'],
+ end1:['That was the','Dat was de'],end2:['last card.','laatste kaart.'],end3:['OK = new game','OK = nieuw spel']};
+
+/* --- state, kept in this browser like the save file on the Flipper --- */
+const KEY='closer-classic';
+let S=null;
+function newDeck(){const d=[];for(let l=1;l<=3;l++){const s=d.length;for(let i=0;i<N;i++)if(DATA.level[i]===l)d.push(i);for(let i=d.length-1;i>s;i--){const j=s+Math.floor(Math.random()*(i-s+1));[d[i],d[j]]=[d[j],d[i]]}}S.deck=d;S.pos=0;S.started=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(_){S=null}
+const okDeck=s=>s&&Array.isArray(s.deck)&&s.deck.length===N&&new Set(s.deck).size===N&&s.deck.every(v=>v>=0&&v<N)&&s.pos>=0&&s.pos<=N;
+if(!okDeck(S)){S={lang:NLL?1:0};newDeck()}
+if(S.lang!==0&&S.lang!==1)S.lang=NLL?1:0;
+let screen='title',sel=0;
+const items=()=>S.started?['play','nw','lang']:['play','lang'];
+
+/* --- input --- */
+const btns=[...root.querySelectorAll('[data-k]')];
+const dev=root.querySelector('.fz-dev');
+function mine(){let best=null,bv=0;document.querySelectorAll('.fz-dev').forEach(d=>{const r=d.getBoundingClientRect(),v=Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/Math.max(1,r.height);if(v>bv){bv=v;best=d}});return bv>.3&&best===dev}
+const vis=(k,on)=>btns.forEach(b=>{if(b.dataset.k===k)b.classList.toggle('on',on)});
+const held={};
+const down=k=>{if(held[k])return;held[k]=true;vis(k,true);press(k)};
+const up=k=>{held[k]=false;vis(k,false)};
+btns.forEach(b=>{const k=b.dataset.k;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}down(k)});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>up(k)));
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+const KM={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'ok',' ':'ok',Escape:'back',Backspace:'back',a:'left',d:'right',w:'up',s:'down'};
+addEventListener('keydown',e=>{const k=KM[e.key];if(!k||e.ctrlKey||e.metaKey||e.altKey)return;const f=e.target.closest&&e.target.closest('a,input,textarea,select,button');if(f&&!f.closest('.fz-dev'))return;if(!mine())return;e.preventDefault();if(!e.repeat)down(k)});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)up(k)});
+addEventListener('blur',()=>Object.keys(held).forEach(up));
+
+function press(k){
+ if(screen==='title'){
+  const it=items();if(sel>=it.length)sel=it.length-1;
+  if(k==='up')sel=(sel+it.length-1)%it.length;
+  else if(k==='down')sel=(sel+1)%it.length;
+  else if(k==='ok'||((k==='left'||k==='right')&&it[sel]==='lang')){
+   if(it[sel]==='play'){if(S.pos>=N)newDeck();S.started=true;screen='card'}
+   else if(it[sel]==='nw'){newDeck();S.started=true;screen='card'}
+   else S.lang^=1;
+   save();
+  }
+ }else if(screen==='card'){
+  if(k==='ok'||k==='right'){S.pos++;if(S.pos>=N)screen='end';save()}
+  else if(k==='left'){if(S.pos>0)S.pos--}
+  else if(k==='back'){save();sel=0;screen='title'}
+ }else{
+  if(k==='ok'){newDeck();S.started=true;screen='card';save()}
+  else if(k==='left'){S.pos=N-1;screen='card'}
+  else if(k==='back'){sel=0;screen='title'}
+ }
+ draw();
+}
+
+/* --- drawing --- */
+function draw(){
+ buf.fill(0);const L=S.lang;
+ if(screen==='title'){
+  center('title',1,'CLOSER',2);center('small',29,'- Classic -');
+  const it=items(),y0=64-it.length*9;
+  it.forEach((v,i)=>{const t=v==='play'?(S.started&&S.pos<N?T.cont[L]+' '+(S.pos+1)+'/'+N:T.play[L]):v==='nw'?T.nw[L]:T.lang[L];const y=y0+i*9;
+   if(i===sel){rbox(6,y,116,9);center('small',y+1,t,1,0)}else center('small',y+1,t)});
+ }else if(screen==='card'){
+  const card=S.deck[S.pos],lvl=DATA.level[card],name=T.level[L][lvl-1];
+  text('small',1,1,name);const hx=2+tw('small',name)+2;for(let i=0;i<3;i++)heart(hx+i*8,2,i<lvl);
+  const cnt=(S.pos+1)+'/'+N;text('small',127-tw('small',cnt),1,cnt);box(0,10,128,1);
+  const lines=wrap((L?DATA.nl:DATA.en)[card]),lh=FONT.text.h+1,y=12+((52-lines.length*lh)>>1);
+  lines.forEach((t,i)=>center('text',y+i*lh,t));
+ }else{
+  heart(47,6,true);heart(57,6,true);heart(67,6,true);
+  center('text',18,T.end1[L]);center('text',29,T.end2[L]);center('small',50,T.end3[L]);
+ }
+ for(let i=0;i<W*H;i++){const c=buf[i]?ON:OFF,o=i*4;img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255}
+ cx.putImageData(img,0,0);
+}
+/* copy button for the ufbt commands on the page */
+const cp=root.querySelector('.cp');
+if(cp)cp.addEventListener('click',()=>{const done=t=>{cp.textContent=t;setTimeout(()=>{cp.textContent=cp.dataset.label},2000)};cp.dataset.label=cp.dataset.label||cp.textContent;
+ try{navigator.clipboard.writeText(root.querySelector('.cmd').textContent).then(()=>done(NLL?'Gekopieerd':'Copied'),()=>done(NLL?'Kopi\u00ebren lukte niet':'Copy failed'))}catch(_){done(NLL?'Kopi\u00ebren lukte niet':'Copy failed')}});
+draw();
+}
+}
+
+/* Game controllers for the Flipper Zero games in the browser.
+   The build (tools/build.py) adds this script to every page with a Flipper handheld (.fz-dev), so a new
+   Flipper game gets controller support without any work. It turns the controller into the keys the games
+   already listen to, so each game handles it exactly like the keyboard:
+     D-pad or left stick  -> arrow keys (the Flipper's D-pad)
+     A, X or Start        -> Enter     (OK)
+     B, Y or Select       -> Escape    (Back)
+     L and R (shoulders, triggers) -> whatever the game asks for in data-pad-l / data-pad-r on its
+                             [data-game] element, e.g. data-pad-l="left" data-pad-r="right" for the pinball flippers (named as on the keyboard).
+   As with the keyboard, the game whose handheld is most on screen gets the input. */
+(function(){
+  if (!navigator.getGamepads) return;
+  var KEY = {up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight', ok:'Enter', back:'Escape'};
+  var down = {}, seen = false, running = false;
+  var nl = (document.documentElement.lang || '').indexOf('nl') === 0;
+
+  function send(type, k){
+    try { document.dispatchEvent(new KeyboardEvent(type, {key: KEY[k], bubbles: true, cancelable: true})); } catch(_) {}
+  }
+  /* the extra buttons the game on screen asks for (only one game per page, so the first one does) */
+  function extra(){
+    var el = document.querySelector('[data-game][data-pad-l], [data-game][data-pad-r]');
+    return el ? {l: el.getAttribute('data-pad-l'), r: el.getAttribute('data-pad-r')} : {};
+  }
+  function state(){
+    var pads = navigator.getGamepads() || [], st = null, ex = extra();
+    for (var i = 0; i < pads.length; i++){
+      var p = pads[i]; if (!p || !p.connected) continue;
+      st = st || {up:false, down:false, left:false, right:false, ok:false, back:false};
+      var b = function(n){ var x = p.buttons[n]; return !!(x && (x.pressed || x.value > 0.4)); };
+      var ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+      st.up = st.up || b(12) || ay < -0.5;
+      st.down = st.down || b(13) || ay > 0.5;
+      st.left = st.left || b(14) || ax < -0.5;
+      st.right = st.right || b(15) || ax > 0.5;
+      st.ok = st.ok || b(0) || b(2) || b(9);
+      st.back = st.back || b(1) || b(3) || b(8);
+      if (ex.l && KEY[ex.l]) st[ex.l] = st[ex.l] || b(4) || b(6);
+      if (ex.r && KEY[ex.r]) st[ex.r] = st[ex.r] || b(5) || b(7);
+    }
+    return st;
+  }
+  /* a line under the handheld once a controller is seen */
+  function hint(){
+    document.querySelectorAll('.fz-bar').forEach(function(bar){
+      if (bar.querySelector('.fz-pad-hint')) return;
+      var s = document.createElement('span');
+      s.className = 'fz-pad-hint';
+      s.textContent = nl ? '🎮 Controller: D-pad of stick, A = OK, B = terug' : '🎮 Controller: D-pad or stick, A = OK, B = Back';
+      bar.appendChild(s);
+    });
+  }
+  function poll(){
+    var st = state();
+    if (!st){
+      Object.keys(down).forEach(function(k){ if (down[k]){ down[k] = false; send('keyup', k); } });
+      running = false;
+      return;
+    }
+    if (!seen){ seen = true; hint(); }
+    Object.keys(KEY).forEach(function(k){
+      if (st[k] && !down[k]){ down[k] = true; send('keydown', k); }
+      else if (!st[k] && down[k]){ down[k] = false; send('keyup', k); }
+    });
+    requestAnimationFrame(poll);
+  }
+  function start(){ if (!running){ running = true; requestAnimationFrame(poll); } }
+  window.addEventListener('gamepadconnected', start);
+  /* a controller that was already plugged in before the page opened shows up on its first button press */
+  start();
+})();
+</script>
+</body>
+</html>
